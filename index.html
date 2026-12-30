@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>이사 후보 동네 비교 시연 화면</title>
+    <meta
+      name="description"
+      content="서울 지도에서 이사 후보 동네 2~3곳을 골라 전월세, 점포 수, 역까지 거리 등을 나란히 비교하고 분기별 변화를 보는 시연용 웹사이트입니다."
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="notice">
+      <p class="wrap">시연용 화면입니다. 수치는 실제 공공데이터이고, 설명 문장은 AI가 아니라 정해진 규칙으로 만듭니다.</p>
+    </div>
+    <header>
+      <div class="wrap">
+        <b>이사 후보 동네 비교</b>
+        <nav aria-label="단계">
+          <a href="#start">조건과 동네</a><a href="#compare">비교</a><a href="#change">변화</a><a href="#type">타입 테스트</a
+          ><a href="#check">체크리스트</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section id="v-start" class="pickview">
+        <div class="panel">
+          <h1>조건을 고르고 지도에서 동네를 선택하세요</h1>
+          <div id="deal"></div>
+          <div class="pickrow">
+            <h2 id="depositName">보증금 상한</h2>
+            <div class="chips" id="depositChips" role="group" aria-labelledby="depositName"></div>
+            <label class="direct"
+              ><span>직접 입력</span><input id="deposit" inputmode="numeric" autocomplete="off" /><span>만 원</span></label
+            >
+          </div>
+          <div class="pickrow" id="rentRow">
+            <h2 id="rentName">월세 상한</h2>
+            <div class="chips" id="rentChips" role="group" aria-labelledby="rentName"></div>
+            <label class="direct"
+              ><span>직접 입력</span><input id="rent" inputmode="numeric" autocomplete="off" /><span>만 원</span></label
+            >
+          </div>
+          <div class="pickrow">
+            <h2 id="wantName">중요하게 보는 것</h2>
+            <p class="sub">고른 순서대로 중요하게 봅니다.</p>
+            <div class="chips" id="add" role="group" aria-labelledby="wantName"></div>
+            <ol class="order" id="order"></ol>
+          </div>
+          <div class="pickrow">
+            <h2 id="visitName">직접 가서 볼 것</h2>
+            <p class="sub">동네 자료로는 알 수 없어, 고르면 확인할 목록으로 남겨 둡니다.</p>
+            <div class="chips" id="visit" role="group" aria-labelledby="visitName"></div>
+          </div>
+          <form id="ask" class="pickrow">
+            <label for="text">더 적고 싶은 조건 (선택)</label>
+            <textarea id="text" maxlength="500"></textarea>
+            <p class="sub">이름, 연락처, 상세 주소는 적지 마세요.</p>
+            <div class="chips">
+              <button>글에서 조건 찾기</button><button type="button" class="link" id="sample">예시 넣기</button>
+            </div>
+            <p role="status" id="parsed" class="sub"></p>
+          </form>
+          <label class="pickrow"><span class="lab">다닐 학교나 직장 (선택)</span><input id="place" autocomplete="off" /></label>
+        </div>
+        <div class="mapside">
+          <div class="mapbox">
+            <svg id="map" role="group" aria-label="서울 동네 지도">
+              <g id="shapes"></g>
+              <g id="labels"></g>
+            </svg>
+            <div class="maptop">
+              <button id="zoomout">서울 전체 보기</button><b id="where"></b>
+              <input id="find" list="dongs" placeholder="동 이름 찾기" aria-label="동 이름 찾기" autocomplete="off" /><datalist
+                id="dongs"
+              ></datalist>
+            </div>
+            <p role="status" id="full"></p>
+          </div>
+          <div class="traybar">
+            <ul id="tray"></ul>
+            <button class="bare" id="go" aria-label="비교하기"></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="v-compare" hidden>
+        <div class="wrap head">
+          <h1 id="cmpTitle"></h1>
+          <div class="cond" id="cond"></div>
+        </div>
+        <div class="wrap two">
+          <table class="cmp" id="cmp"></table>
+          <aside>
+            <h2>내 조건으로 보면</h2>
+            <div id="explain"></div>
+            <button class="main" data-go="change">동네가 어떻게 변했는지 보기</button>
+          </aside>
+        </div>
+      </section>
+
+      <section id="v-change" hidden>
+        <div class="wrap head"><h1 id="chTitle"></h1></div>
+        <div class="wrap two">
+          <div>
+            <div class="tools">
+              <div class="seg" id="metric" role="group" aria-label="항목"></div>
+              <div class="seg" id="span" role="group" aria-label="기간"></div>
+            </div>
+            <h2 id="chName"></h2>
+            <figure class="chart">
+              <svg id="chart" tabindex="0" role="img"></svg>
+              <div class="tip" id="tip" hidden></div>
+            </figure>
+            <p class="gaps"><span id="axisNote"></span><span id="gaps"></span></p>
+            <table class="delta" id="delta"></table>
+            <details>
+              <summary>분기별 수치 보기</summary>
+              <table class="raw" id="raw"></table>
+            </details>
+          </div>
+          <aside>
+            <h2>변화 해설</h2>
+            <div id="story"></div>
+            <button id="helped" aria-pressed="false">선택에 도움이 됐어요</button>
+            <button data-go="compare">비교로 돌아가 1순위 정하기</button>
+          </aside>
+        </div>
+      </section>
+
+      <section id="v-type" hidden>
+        <div class="wrap typeview">
+          <div>
+            <div id="quiz">
+              <h1>나와 맞는 서울 동네 타입은?</h1>
+              <p class="sub">재미로 하는 테스트입니다. 질문 9개에 답하면 타입과 추천 동네가 나옵니다.</p>
+              <p class="num" id="step"></p>
+              <h2 id="question" tabindex="-1"></h2>
+              <div id="forks"></div>
+              <button class="link" id="undo">이전 질문으로</button>
+            </div>
+            <div id="result" hidden>
+              <div class="typehead">
+                <div id="typePlate"></div>
+                <div>
+                  <h1 id="typeName" tabindex="-1"></h1>
+                  <p id="typeText"></p>
+                </div>
+              </div>
+              <ul id="typeAxes"></ul>
+              <table id="typePicks"></table>
+              <div class="typeact">
+                <button class="main" id="takeAll">이 세 곳으로 비교하기</button><button id="share">결과 복사하기</button
+                ><button id="again">다시 하기</button><span role="status" id="shared"></span>
+              </div>
+            </div>
+          </div>
+          <div>
+            <p id="typeCount" aria-live="polite"></p>
+            <svg id="typeMap" role="img" aria-label="타입에 맞는 동네를 표시한 서울 지도"></svg>
+            <label class="finder"
+              ><span>우리 동네 타입 찾기</span
+              ><input id="typeFind" list="dongs" placeholder="동 이름을 적거나 지도를 누르세요" autocomplete="off"
+            /></label>
+            <p id="lookup" role="status"></p>
+            <details>
+              <summary>타입을 나눈 방법</summary>
+              <p class="sub">
+                점포 자료가 있는 행정동 422곳을 점포 밀도, 외식업 비율, 개업·폐업 비율의 중간값에서 각각 둘로 나눴습니다. 2026년
+                2분기 점포 수와 2025년 3분기부터 1년간의 개업·폐업 수를 썼습니다. 면적에는 산과 강도 들어갑니다. 성격 검사나 살기
+                좋은 정도를 뜻하지 않습니다.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="why" id="why" hidden aria-live="polite">
+        <div class="wrap">
+          <div id="whyPlate"></div>
+          <div>
+            <h2 id="whyTitle"></h2>
+            <p id="whyText"></p>
+            <div class="row"><button id="copy">이유 복사하기</button><span role="status" id="copied"></span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="next" id="next" hidden>
+        <div class="wrap">
+          <h2 id="nextTitle"></h2>
+          <div class="outs" id="outs"></div>
+          <p class="sub">모두 다른 회사와 기관의 사이트로 연결됩니다. 매물 정보는 이 사이트에 저장하지 않습니다.</p>
+          <button class="main" data-go="check">방 보러 갈 때 체크리스트 보기</button>
+        </div>
+      </section>
+
+      <section id="v-check" hidden>
+        <div class="wrap head">
+          <h1>방 보러 갈 때 체크리스트</h1>
+          <p class="cond" id="checkCount" aria-live="polite"></p>
+        </div>
+        <div class="wrap two">
+          <div>
+            <div id="checkVisit"></div>
+            <div id="checks"></div>
+            <button class="link" id="uncheck">표시 모두 지우기</button>
+          </div>
+          <aside>
+            <h2>혼자 가기 불안하다면</h2>
+            <p>
+              서울시 1인가구 전월세 안심계약 도움서비스에서 주거안심매니저가 무료로 상담하고 집 보기에 함께 갑니다. 희망일 2~3일
+              전에 신청하세요.
+            </p>
+            <p><a href="https://1in.seoul.go.kr/" target="_blank" rel="noopener">서울 1인가구 포털</a></p>
+            <h2>전세 피해가 걱정된다면</h2>
+            <p>HUG 전세피해지원센터 <b class="num">1533-8119</b><br />평일 9:00~18:00</p>
+            <p class="sub">
+              계약 항목은
+              <a
+                href="https://www.khug.or.kr/jeonse/web/s05/s050101.jsp?mode=S&amp;articleId=38719&amp;currentPage=1"
+                target="_blank"
+                rel="noopener"
+                >HUG 안심 계약 333 법칙 체크리스트</a
+              >(2026년 11월 20일)를, 방과 주변 항목은
+              <a
+                href="https://kbthink.com/main/living-finance/consumption-life/single-consumption/rental-checklist.html"
+                target="_blank"
+                rel="noopener"
+                >KB의 집 볼 때 체크리스트</a
+              >를 참고했고, 보증금 계좌와 신고 방법은
+              <a href="https://www.yeonsu.go.kr/UpFiles/board_1/전세사기_예방_체크리스트.pdf" target="_blank" rel="noopener"
+                >연수구 전세사기 예방 체크리스트</a
+              >를 참고해 정리했습니다. 법률 자문이 아니며, 모두 표시해도 안전한 계약이라는 뜻은 아닙니다.
+            </p>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <h2>사용한 자료</h2>
+        <ul>
+          <li><a href="https://data.seoul.go.kr/dataList/OA-21276/S/1/datasetView.do">서울시 부동산 전월세가 정보</a></li>
+          <li><a href="https://data.seoul.go.kr/dataList/OA-22172/S/1/datasetView.do">서울시 상권분석서비스(점포-행정동)</a></li>
+          <li><a href="https://data.seoul.go.kr/dataList/OA-12928/A/1/datasetView.do">서울교통공사 지하철 혼잡도</a></li>
+          <li><a href="https://data.seoul.go.kr/dataList/OA-16090/S/1/datasetView.do">서울시 유흥주점영업 인허가 정보</a></li>
+          <li><a href="https://data.seoul.go.kr/dataList/OA-16089/S/1/datasetView.do">서울시 단란주점영업 인허가 정보</a></li>
+          <li><a href="https://data.seoul.go.kr/dataList/OA-21129/S/1/datasetView.do">서울시 도시계획시설(공간시설)</a></li>
+          <li><a href="https://data.seoul.go.kr/dataList/OA-23016/S/1/datasetView.do">서울 생활인구(서울시·KT)</a></li>
+          <li><a href="https://data.seoul.go.kr/dataList/OA-21232/S/1/datasetView.do">서울시 역사마스터 정보</a></li>
+          <li><a href="https://data.seoul.go.kr/dataList/OA-21696/S/1/datasetView.do">서울시 안심귀갓길 시설물</a></li>
+          <li>경찰청 지구대·파출소 주소 현황</li>
+        </ul>
+        <p>
+          월세 중간값은 보증금 차이를 반영하지 않습니다. 점포 수는 동네 면적이 넓을수록 많을 수 있습니다. 지하철 혼잡도는 1~8호선
+          서울교통공사 구간만 있습니다. 동 경계는 <a href="https://sgis.kostat.go.kr">통계청 SGIS</a> 자료(공공누리 제1유형)를
+          <a href="https://github.com/vuski/admdongkor">admdongkor</a>(CC BY 4.0)에서 가공한 것이고, 화면에 맞게 모양을
+          줄였습니다.
+        </p>
+        <button class="link" id="reset">처음 상태로 되돌리기</button>
+      </div>
+    </footer>
+    <script src="data/map.js"></script>
+    <script src="data/dongs.js"></script>
+    <script src="data/quiz.js"></script>
+    <script src="data/checklist.js"></script>
+    <script src="data/links.js"></script>
+    <script src="js/items.js"></script>
+    <script src="js/common.js"></script>
+    <script src="js/sign.js"></script>
+    <script src="js/start.js"></script>
+    <script src="js/map.js"></script>
+    <script src="js/compare.js"></script>
+    <script src="js/change.js"></script>
+    <script src="js/result.js"></script>
+    <script src="js/type.js"></script>
+    <script src="js/check.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
