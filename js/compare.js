@@ -77,15 +77,15 @@ const drawCompare = () => {
   ].filter(Boolean);
   $("cond").innerHTML = c.map(x => `<span>${x}</span>`).join("") + `<button class="link" data-go="start">조건 고치기</button>`;
   const row = (k, mine) =>
-    `<tr><th scope="row">${getItem(k).label}${getItem(k).note ? `<small>${getItem(k).note}</small>` : ""}<small>${getItem(k).source}</small><small>${getItem(k).date}</small>${isRent(k) && limit(k) ? "<small>세로선은 내 상한</small>" : ""}</th>${as.map(a => compareCell(a, k, mine)).join("")}</tr>`;
+    `<tr><th scope="row">${getItem(k).label}${getItem(k).note ? `<small>${getItem(k).note}</small>` : ""}<small>${getItem(k).source}, ${getItem(k).date}</small>${isRent(k) && limit(k) ? "<small>세로선은 내 상한</small>" : ""}</th>${as.map(a => compareCell(a, k, mine)).join("")}</tr>`;
   const rest = itemKeys().filter(k => !state.order.includes(k));
   const group = t => `<tr class="group"><th colspan="${as.length + 1}">${t}</th></tr>`;
   $("cmp").style.setProperty("--n", as.length);
   const W = $("cmp").clientWidth,
     room = innerWidth <= 900 ? (W - 12 * (as.length - 1)) / as.length : (W - 210) / as.length - 16;
   $("cmp").innerHTML =
-    `<thead><tr><td></td>${as.map(a => `<th scope="col"><span class="vh">${escapeHtml(a.name)}</span>${dongSign(a, 56, room)}<button class="bare" data-pick="${a.id}" aria-pressed="${state.pick === a.id}" aria-label="${escapeHtml(a.name)} 1순위로 정하기">${state.pick === a.id ? house("내가 고른", "1순위", 72) : house("이 동네를", "1순위로", 72, "#fff", NAVY)}</button></th>`).join("")}</tr></thead>
-    <tbody>${state.order.length ? group("내가 고른 순서") + state.order.map(k => row(k, true)).join("") : ""}${rest.length ? group(state.order.length ? "그 밖의 항목" : "모든 항목") + rest.map(k => row(k, false)).join("") : ""}</tbody>`;
+    `<thead><tr><td></td>${as.map(a => `<th scope="col"><span class="vh">${escapeHtml(a.name)}</span>${dongSign(a, 48, room)}</th>`).join("")}</tr></thead>
+    <tbody><tr class="pickline"><th scope="row">1순위 정하기</th>${as.map(a => `<td><button class="bare" data-pick="${a.id}" aria-pressed="${state.pick === a.id}" aria-label="${escapeHtml(a.name)} 1순위로 정하기">${state.pick === a.id ? house("내가 고른", "1순위", 72) : house("이 동네를", "1순위로", 72, "#fff", NAVY)}</button></td>`).join("")}</tr>${state.order.length ? group("내가 고른 순서") + state.order.map(k => row(k, true)).join("") : ""}${rest.length ? group(state.order.length ? "그 밖의 항목" : "모든 항목") + rest.map(k => row(k, false)).join("") : ""}</tbody>`;
   $("explain").innerHTML =
     explain()
       .map(t => `<p>${t}</p>`)

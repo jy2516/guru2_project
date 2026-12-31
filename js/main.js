@@ -27,6 +27,15 @@ addEventListener("hashchange", () => {
   scrollTo(0, 0);
 });
 
+document.querySelector("nav").addEventListener("click", e => {
+  if (!e.target.closest("[aria-disabled]")) return;
+  e.preventDefault();
+  history.replaceState(null, "", "#start");
+  draw();
+  showMap();
+  showMessage("동네를 2곳 이상 고르면 볼 수 있습니다.");
+});
+
 ACTIONS.go = goTo;
 document.addEventListener("click", e => {
   const el = e.target.closest("button,[data-area],[data-gu],[data-look]");

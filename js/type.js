@@ -1,39 +1,45 @@
+const ALL_AXES = [...TYPE_AXES, ...EXTRA_AXES];
 const DONG_TYPES = (() => {
   const all = DONG.map(d => getArea(d.id))
-    .filter(a => lastIndex(a.stores) >= 0 && a.opened != null && a.food != null)
+    .filter(a => a.food != null)
     .map(a => {
       const n = a.stores[lastIndex(a.stores)];
-      return { a, dens: n / a.km2, food: (a.food / n) * 100, turn: ((a.opened + a.closed) / n) * 100 };
+      return {
+        a,
+        density: n / a.km2,
+        park: a.park,
+        dayNight: a.dayNight,
+        station: a.station,
+        food: (a.food / n) * 100,
+        turnover: ((a.opened + a.closed) / n) * 100,
+        rank: {},
+      };
     });
-  for (const { key } of AXES)
-    [...all].sort((p, q) => p[key] - q[key]).forEach((p, i, xs) => ((p.rank ||= {})[key] = i / (xs.length - 1)));
-  for (const p of all) p.code = AXES.map(x => (p.rank[x.key] >= 0.5 ? 1 : 0)).join("");
+  for (const { key } of ALL_AXES)
+    [...all].sort((p, q) => p[key] - q[key]).forEach((p, i, xs) => (p.rank[key] = i / (xs.length - 1)));
+  for (const p of all) p.code = TYPE_AXES.map(x => ((x.middle ? p[x.key] >= x.middle : p.rank[x.key] >= 0.5) ? 1 : 0)).join("");
   return new Map(all.map(p => [p.a.id, p]));
 })();
 const countAnswers = () =>
-  AXES.map((_, i) => {
-    const xs = state.quiz.filter((_, j) => QUIZ[j].axis === i);
-    return { hi: xs.filter(Boolean).length, n: xs.length };
+  ALL_AXES.map(x => {
+    const answers = state.answers.filter((_, i) => QUIZ[i].axis === x.key);
+    return { hi: answers.filter(Boolean).length, n: answers.length };
   });
-const recommend = (code, t) => {
-  const want = t.map((x, i) => {
-    const same = code[i] === "1" ? x.hi : x.n - x.hi,
-      far = same === x.n ? 0.85 : 0.65;
-    return code[i] === "1" ? far : 1 - far;
-  });
-  const away = p => Math.hypot(...AXES.map((x, i) => p.rank[x.key] - want[i]));
+const recommend = (code, counts) => {
+  const want = counts.map(({ hi, n }) => 0.15 + (0.7 * hi) / n);
+  const distance = p => Math.hypot(...ALL_AXES.map((x, i) => p.rank[x.key] - want[i]));
   return [...DONG_TYPES.values()]
     .filter(p => p.code === code)
-    .sort((p, q) => away(p) - away(q))
+    .sort((p, q) => distance(p) - distance(q))
     .slice(0, 3);
 };
-const axisText = (p, x) => `${format(Math.round(p[x.key]))}${x.unit}`;
-const codeName = c => AXES.map((x, i) => (c[i] === "1" ? x.hi : x.lo)).join("·");
+const axisText = (p, x) => `${format(x.unit === "배" ? p[x.key] : Math.round(p[x.key]))}${x.unit}`;
+const codeName = c => TYPE_AXES.map((x, i) => (c[i] === "1" ? x.hi : x.lo)).join("·");
 let picks = [];
 const drawType = () => {
-  const t = countAnswers(),
-    done = state.quiz.length >= QUIZ.length,
-    lead = t.map(x => (x.hi * 2 === x.n ? "" : x.hi * 2 > x.n ? "1" : "0"));
+  const counts = countAnswers(),
+    done = state.answers.length >= QUIZ.length,
+    lead = counts.slice(0, TYPE_AXES.length).map(x => (x.hi * 2 === x.n ? "" : x.hi * 2 > x.n ? "1" : "0"));
   const hit = [...DONG_TYPES.values()].filter(p => lead.every((c, i) => !c || p.code[i] === c)),
     ids = new Set(hit.map(p => p.a.id));
   if (!$("typeMap").childElementCount) {
@@ -43,50 +49,52 @@ const drawType = () => {
       GU.map(g => `<path class="line" d="${g.d}"/>`).join("");
   }
   const code = lead.join("");
-  picks = done ? recommend(code, t) : [];
+  picks = done ? recommend(code, counts) : [];
   const top = new Set(picks.map(p => p.a.id));
   for (const el of $("typeMap").querySelectorAll("[data-look]"))
-    el.setAttribute("class", top.has(el.dataset.look) ? "top" : state.quiz.length && ids.has(el.dataset.look) ? "hit" : "");
-  $("typeCount").textContent = state.quiz.length
+    el.setAttribute("class", top.has(el.dataset.look) ? "top" : state.answers.length && ids.has(el.dataset.look) ? "hit" : "");
+  $("typeCount").textContent = state.answers.length
     ? `${done ? "내 타입과 같은" : "지금까지 고른 답에 맞는"} 동 ${ids.size}곳`
     : `서울 행정동 ${DONG_TYPES.size}곳을 8가지 타입으로 나눴습니다`;
   $("quiz").hidden = done;
   $("result").hidden = !done;
   if (!done) {
-    const q = QUIZ[state.quiz.length];
-    $("step").textContent = `${state.quiz.length + 1} / ${QUIZ.length}`;
+    const q = QUIZ[state.answers.length];
+    $("step").textContent = `${state.answers.length + 1} / ${QUIZ.length}`;
+    $("progress").max = QUIZ.length;
+    $("progress").value = state.answers.length;
     $("question").textContent = q.q;
     $("forks").innerHTML =
       `<button class="bare" data-answer="1" aria-label="${q.hi}">${sign(q.hi, "", 68, "left")}</button><button class="bare" data-answer="0" aria-label="${q.lo}">${sign(q.lo, "", 68, "right")}</button>`;
-    $("undo").hidden = !state.quiz.length;
+    $("undo").hidden = !state.answers.length;
     return;
   }
   $("typePlate").innerHTML = house("내 동네 타입", codeName(code), 120);
   $("typeName").textContent = TYPES[code].name;
   $("typeText").textContent = TYPES[code].text;
-  $("typeAxes").innerHTML = AXES.map((x, i) => {
-    const on = code[i] === "1",
-      n = on ? t[i].hi : t[i].n - t[i].hi;
-    return `<li><b>${on ? x.hi : x.lo}</b><span>${on ? x.hiText : x.loText}</span><span class="sub">질문 ${t[i].n}개 중 ${n}개</span></li>`;
-  }).join("");
   $("typePicks").innerHTML =
-    `<thead><tr><th>추천 동네</th>${AXES.map(x => `<th>${x.name}</th>`).join("")}</tr></thead><tbody>${picks.map(p => `<tr><th scope="row"><span class="vh">${escapeHtml(p.a.name)}</span>${dongSign(p.a, 48, isPhone() ? 100 : 170)}</th>${AXES.map(x => `<td class="num">${axisText(p, x)}</td>`).join("")}</tr>`).join("")}</tbody>`;
+    `<thead><tr><th scope="col">내 답</th>${picks.map(p => `<th scope="col"><span class="vh">${escapeHtml(p.a.name)}</span>${dongSign(p.a, 48, isPhone() ? (innerWidth - 40) * 0.22 - 4 : 130)}</th>`).join("")}</tr></thead><tbody>` +
+    ALL_AXES.map((x, i) => {
+      const hi = counts[i].hi * 2 > counts[i].n;
+      return `<tr><th scope="row">${hi ? x.hi : x.lo}<small>${x.name}</small></th>${picks.map(p => `<td><b class="num">${axisText(p, x)}</b></td>`).join("")}</tr>`;
+    }).join("") +
+    "</tbody>";
 };
 const showDongType = id => {
   const p = DONG_TYPES.get(id),
     a = getArea(id);
   $("lookup").innerHTML = p
-    ? `<b>${escapeHtml(a.gu)} ${escapeHtml(josa(a.name, "은/는"))} ‘${TYPES[p.code].name}’ 타입</b><br>${codeName(p.code)}. ${AXES.map(x => `${x.name} ${axisText(p, x)}`).join(", ")}`
+    ? `<b>${escapeHtml(a.gu)} ${escapeHtml(josa(a.name, "은/는"))} ‘${TYPES[p.code].name}’ 타입</b><br>${codeName(p.code)}. ${ALL_AXES.map(x => `${x.name} ${axisText(p, x)}`).join(", ")}`
     : `${escapeHtml(a.gu)} ${escapeHtml(josa(a.name, "은/는"))} 점포 자료가 없어 타입을 정하지 못했습니다.`;
 };
 
 $("undo").addEventListener("click", () => {
-  state.quiz.pop();
+  state.answers.pop();
   draw();
   $("question").focus();
 });
 $("again").addEventListener("click", () => {
-  state.quiz = [];
+  state.answers = [];
   $("shared").textContent = "";
   draw();
   $("question").focus();
@@ -120,8 +128,8 @@ $("typeFind").addEventListener("keydown", e => e.key === "Enter" && findType(e))
 Object.assign(ACTIONS, {
   look: showDongType,
   answer: v => {
-    state.quiz.push(Number(v));
+    state.answers.push(Number(v));
     draw();
-    $(state.quiz.length < QUIZ.length ? "question" : "typeName").focus();
+    $(state.answers.length < QUIZ.length ? "question" : "typeName").focus();
   },
 });

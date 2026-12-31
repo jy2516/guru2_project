@@ -108,7 +108,7 @@ select {
 button {
   cursor: pointer;
   min-height: 44px;
-  border: 1px solid var(--line);
+  border: 1px solid #8b909b;
   border-radius: 8px;
   background: var(--paper);
   padding: 8px 16px;
@@ -203,27 +203,27 @@ header {
   border-bottom: 1px solid var(--line);
 }
 header .wrap {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px 24px;
-  flex-wrap: wrap;
+  gap: 0 24px;
 }
 header b {
   padding-block: 12px;
 }
 nav {
   display: flex;
-  gap: 4px;
+  gap: 16px;
 }
 nav a {
   display: flex;
   align-items: center;
-  min-height: 48px;
-  padding: 0 14px;
+  min-height: 64px;
+  padding: 3px 16px 0;
   color: var(--ink2);
   text-decoration: none;
   border-bottom: 3px solid transparent;
+  white-space: nowrap;
 }
 nav a:hover {
   color: var(--ink);
@@ -234,7 +234,7 @@ nav a[aria-current] {
   border-color: var(--navy);
 }
 nav a[aria-disabled] {
-  opacity: 0.45;
+  color: #767b84;
 }
 
 .pickview {
@@ -266,10 +266,10 @@ nav a[aria-disabled] {
 }
 .mapside {
   position: sticky;
-  top: 49px;
+  top: 65px;
   align-self: start;
-  height: calc(100vh - 89px);
-  min-height: 600px;
+  height: calc(100vh - 103px);
+  min-height: 540px;
   display: flex;
   flex-direction: column;
 }
@@ -299,7 +299,7 @@ nav a[aria-disabled] {
   fill: #d3d7dc;
 }
 .near-pale .gu {
-  fill: #dfe2e6;
+  fill: #f1f2f4;
 }
 .near-pale .gu:hover {
   fill: #e6e8eb;
@@ -310,7 +310,7 @@ nav a[aria-disabled] {
   stroke-width: 3;
 }
 .dong {
-  fill: #eceef0;
+  fill: #dfe2e6;
   stroke: #fff;
   stroke-width: 1.5;
   cursor: pointer;
@@ -358,6 +358,7 @@ nav a[aria-disabled] {
   margin-left: auto;
 }
 #full {
+  pointer-events: none;
   position: absolute;
   left: 20px;
   bottom: 16px;
@@ -497,7 +498,7 @@ nav a[aria-disabled] {
   margin-top: 20px;
 }
 .checks {
-  margin: 8px 0 36px;
+  margin: 8px 0 20px;
 }
 .checks li {
   border-top: 1px solid var(--line);
@@ -538,6 +539,65 @@ nav a[aria-disabled] {
 }
 #v-check aside h2:not(:first-child) {
   margin-top: 28px;
+}
+.picked {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.picked svg:last-child {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.trayact {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex: none;
+}
+#toMap {
+  display: none;
+}
+#checkTabs {
+  margin-top: 0;
+}
+#checkTitle {
+  margin-top: 28px;
+}
+#checkTitle:focus {
+  outline: none;
+}
+#checkMove {
+  margin: 0 0 16px;
+}
+#v-check {
+  scroll-margin-top: 64px;
+}
+#progress {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  height: 8px;
+  margin-top: 6px;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--line);
+  accent-color: var(--navy);
+  appearance: none;
+}
+#progress::-webkit-progress-bar {
+  background: var(--line);
+}
+#progress::-webkit-progress-value {
+  background: var(--navy);
+}
+#progress::-moz-progress-bar {
+  background: var(--navy);
 }
 .order {
   margin-top: 14px;
@@ -608,15 +668,21 @@ th {
   vertical-align: top;
 }
 .cmp thead th {
-  padding: 0 16px 16px 0;
+  position: sticky;
+  top: 64px;
+  z-index: 2;
+  background: var(--paper);
+  padding: 12px 16px 12px 0;
   vertical-align: bottom;
 }
 .cmp thead td {
   width: 210px;
 }
-.cmp thead button {
-  display: block;
-  margin-top: 14px;
+.cmp .pickline {
+  border: 0;
+}
+.cmp .pickline td {
+  padding-top: 4px;
 }
 .cmp tbody tr {
   border-top: 1px solid var(--line);
@@ -902,7 +968,7 @@ footer p {
 }
 #question {
   font-size: 26px;
-  margin-top: 4px;
+  margin-top: 24px;
 }
 #forks {
   display: grid;
@@ -928,34 +994,32 @@ footer p {
   margin-top: 8px;
   font-size: 17px;
 }
-#typeAxes {
-  margin-top: 28px;
-  border-top: 1px solid var(--line);
-}
-#typeAxes li {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) auto;
-  gap: 12px;
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
 #typePicks {
   margin-top: 24px;
-  table-layout: auto;
 }
-#typePicks thead th {
+#typePicks thead th:first-child {
+  width: 34%;
   font-size: 14px;
   font-weight: 400;
   color: var(--ink2);
+}
+#typePicks thead th {
+  padding: 0 12px 12px 0;
   vertical-align: bottom;
-  padding: 0 12px 4px 0;
+}
+#typePicks small {
+  display: block;
+  color: var(--ink2);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.45;
 }
 #typePicks tbody th,
 #typePicks tbody td {
-  padding: 10px 12px 10px 0;
-  vertical-align: middle;
-  font-size: 17px;
+  padding: 12px 12px 12px 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+  font-size: 16px;
 }
 .typeact {
   display: flex;
@@ -1020,6 +1084,15 @@ footer p {
     position: static;
     height: 720px;
   }
+  #v-compare aside {
+    order: -1;
+  }
+  nav {
+    gap: 4px;
+  }
+  nav a {
+    padding-inline: 12px;
+  }
   footer ul {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1038,7 +1111,15 @@ footer p {
   .cmp thead td {
     display: none;
   }
+  .cmp thead {
+    position: sticky;
+    top: 64px;
+    z-index: 2;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+  }
   .cmp thead th {
+    position: static;
     padding-right: 0;
     align-self: end;
   }
@@ -1055,7 +1136,7 @@ footer p {
     font-size: 26px;
   }
   header .wrap {
-    gap: 0;
+    grid-template-columns: minmax(0, 1fr);
   }
   header b {
     width: 100%;
@@ -1067,26 +1148,57 @@ footer p {
     gap: 28px;
   }
   nav {
-    width: 100%;
     gap: 0;
   }
   nav a {
     flex: 1 1 auto;
-    font-size: 14px;
+    font-size: 15px;
     justify-content: center;
-    min-height: 44px;
-    padding: 0;
+    min-height: 48px;
+    padding: 3px 0 0;
   }
   .panel {
     padding: 24px 20px 28px;
   }
+  .pickview {
+    display: block;
+  }
   .mapside {
-    height: auto;
-    min-height: 0;
+    display: contents;
   }
   .mapbox {
-    flex: none;
-    height: 500px;
+    scroll-margin-top: 82px;
+  }
+  #toMap {
+    display: block;
+  }
+  .trayact {
+    width: 100%;
+    gap: 8px;
+  }
+  .traybar:has(.empty:only-child) {
+    flex-wrap: nowrap;
+  }
+  .traybar:has(.empty:only-child) .trayact {
+    width: auto;
+  }
+  #tray:has(.empty:only-child) + .trayact #go {
+    display: none;
+  }
+  #v-check {
+    scroll-margin-top: 82px;
+  }
+  .cmp thead {
+    top: 82px;
+  }
+  #checkTabs .chip {
+    padding-inline: 12px;
+  }
+  #checkMove button {
+    flex: 1;
+  }
+  .mapbox {
+    height: clamp(420px, calc(100svh - 195px), 560px);
   }
   .maptop {
     left: 12px;
@@ -1121,8 +1233,9 @@ footer p {
   #tray {
     gap: 4px;
   }
-  #tray .icon {
-    width: 32px;
+  #tray .picked {
+    gap: 4px;
+    min-height: 44px;
   }
   #go {
     margin-left: auto;
@@ -1211,18 +1324,6 @@ footer p {
   .typehead .sign {
     height: 92px;
     width: auto;
-  }
-  #typeAxes li {
-    grid-template-columns: 44px minmax(0, 1fr);
-  }
-  #typeAxes .sub {
-    grid-column: 2;
-  }
-  #typePicks tbody td {
-    font-size: 15px;
-  }
-  #typePicks thead th {
-    font-size: 13px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

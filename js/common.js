@@ -19,8 +19,9 @@ const emptyState = () => ({
   metric: "stores",
   span: 8,
   helped: false,
-  quiz: [],
+  answers: [],
   checks: [],
+  checkTab: "",
 });
 
 let state = emptyState();
