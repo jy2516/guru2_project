@@ -82,6 +82,16 @@ const ITEMS = {
     source: "생활인구 추정치(서울시·KT), 내국인",
     date: "2026년 11월 자료",
   },
+  commute: {
+    name: "학교·직장과의 거리",
+    label: "학교·직장 근처 역까지 거리",
+    note: "동 중심에서 잰 직선거리이고 이동 시간이 아닙니다. 갈아타는 횟수에 따라 더 먼 동네가 빨리 갈 수도 있습니다",
+    unit: "km",
+    better: "low",
+    source: "서울시 역사마스터 정보",
+    date: "2026년 12월 29일에 받은 자료",
+    chip: "학교·직장과 가까운 곳",
+  },
   station: {
     name: "역까지 거리",
     label: "가장 가까운 역까지 거리",
@@ -103,6 +113,18 @@ const ITEMS = {
   },
 };
 
+const findStation = t => {
+  const name = t.trim();
+  return [name, name.replace(/역$/, ""), name.replace("역(", "(")].find(n => Object.hasOwn(STATIONS, n));
+};
+const similarStations = t => {
+  const name = t.trim().replace(/역$/, "");
+  return name ? Object.keys(STATIONS).filter(n => n.startsWith(`${name}(`)) : [];
+};
+const stationName = n => (n.endsWith("역") ? n : n.includes("(") ? n.replace("(", "역(") : `${n}역`);
+const distance = ([lat, lng], [lat2, lng2]) =>
+  Math.round(Math.hypot((lat2 - lat) * 111, (lng2 - lng) * 111.3 * Math.cos((37.55 * Math.PI) / 180)) * 10) / 10;
+
 const limit = k => Number(state[k]) || 0;
 const isRent = k => k === "rent" || k === "deposit";
 
@@ -118,12 +140,14 @@ const SIZE_RANGES = {
 const DEALS = { 월세: "반전세를 뺀 월세 계약", 반전세: "월세 계약 중 보증금이 월세의 240배를 넘는 것", 전세: "전세 계약" };
 const getItem = k => {
   const c = ITEMS[k];
+  if (k === "commute") return { ...c, label: `${stationName(findStation(state.place))}까지 거리` };
   if (!isRent(k)) return c;
   const jeonse = isJeonse() ? { name: "전세금", label: "전세금 중간값", chip: "낮은 전세금" } : {};
   return { ...c, ...jeonse, note: `${DEALS[state.deal]}, ${SIZE_RANGES[state.size]}, 아파트 제외` };
 };
 const amount = (k, v) => (isRent(k) ? `${formatMoney(v)} 원` : `${format(v)}${ITEMS[k].unit}`);
-const itemKeys = () => Object.keys(ITEMS).filter(k => k !== "rent" || !isJeonse());
+const itemKeys = () =>
+  Object.keys(ITEMS).filter(k => (k !== "rent" || !isJeonse()) && (k !== "commute" || findStation(state.place)));
 const formatMoney = v =>
   v >= 10000 ? `${format(Math.floor(v / 10000))}억${v % 10000 ? ` ${format(v % 10000)}만` : ""}` : `${format(v)}만`;
 
@@ -135,9 +159,16 @@ const getValue = (a, k) => {
       return { why: "판단 어려움", note: deals ? `${period} 거래가 ${deals}건뿐입니다.` : `${period} 거래가 없습니다.` };
     return { v: k === "rent" ? rent : deposit, deals, unit: `${unitName(a)} 전체`, period };
   }
+  if (k === "commute") return { v: distance(a.at, STATIONS[findStation(state.place)]) };
   const v = a[k];
   if (v == null) return { why: "자료 없음", note: k === "crowd" ? "1km 안에 자료가 있는 1~8호선 역이 없습니다." : "" };
   return { v, unit: k === "crowd" ? a.crowdStation : k === "station" ? a.stationName : "" };
+};
+const budgetFit = a => {
+  const limits = ["deposit", "rent"].filter(k => limit(k) && !(k === "rent" && isJeonse()));
+  if (!limits.length) return "";
+  const values = limits.map(k => getValue(a, k).v);
+  return values.includes(undefined) ? "unsure" : values.every((v, i) => v <= limit(limits[i])) ? "fit" : "over";
 };
 const bestAreas = k => {
   const xs = chosen()

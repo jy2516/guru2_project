@@ -44,6 +44,13 @@
             >
           </div>
           <div class="pickrow">
+            <h2><label for="place">학교나 직장 근처 역 (선택)</label></h2>
+            <input id="place" list="stations" placeholder="예) 강남역" autocomplete="off" aria-describedby="placeNote" /><datalist
+              id="stations"
+            ></datalist>
+            <p class="sub" id="placeNote" role="status"></p>
+          </div>
+          <div class="pickrow">
             <h2 id="wantName">중요하게 보는 것</h2>
             <p class="sub">고른 순서대로 중요하게 봅니다.</p>
             <div class="chips" id="add" role="group" aria-labelledby="wantName"></div>
@@ -55,7 +62,7 @@
             <div class="chips" id="visit" role="group" aria-labelledby="visitName"></div>
           </div>
           <details id="more">
-            <summary>글로 적기, 학교나 직장 적기 (선택)</summary>
+            <summary>글로 적기 (선택)</summary>
             <form id="ask" class="pickrow">
               <label for="text">더 적고 싶은 조건</label>
               <textarea id="text" maxlength="500"></textarea>
@@ -65,10 +72,10 @@
               </div>
               <p role="status" id="parsed" class="sub"></p>
             </form>
-            <label class="pickrow"><span class="lab">다닐 학교나 직장</span><input id="place" autocomplete="off" /></label>
           </details>
         </div>
         <div class="mapside">
+          <div id="legend" aria-live="polite"></div>
           <div class="mapbox">
             <svg id="map" role="group" aria-label="서울 동네 지도">
               <g id="shapes"></g>
@@ -98,7 +105,10 @@
           <div class="cond" id="cond"></div>
         </div>
         <div class="wrap two">
-          <table class="cmp" id="cmp"></table>
+          <div>
+            <table class="cmp" id="cmp"></table>
+            <button id="showAll"></button>
+          </div>
           <aside>
             <h2>내 조건으로 보면</h2>
             <div id="explain"></div>
@@ -276,6 +286,7 @@
     </footer>
     <script src="data/map.js"></script>
     <script src="data/dongs.js"></script>
+    <script src="data/stations.js"></script>
     <script src="data/quiz.js"></script>
     <script src="data/checklist.js"></script>
     <script src="data/links.js"></script>

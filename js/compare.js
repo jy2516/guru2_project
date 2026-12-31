@@ -71,23 +71,40 @@ const drawCompare = () => {
   const c = [
     state.deal,
     state.size !== "전체" && SIZES[state.size],
-    state.place && `${escapeHtml(state.place)} 통학·출근`,
+    findStation(state.place) && `${stationName(findStation(state.place))} 근처로 통학·출근`,
     limit("deposit") && `${getItem("deposit").name} ${formatMoney(limit("deposit"))} 원 이하`,
     !isJeonse() && limit("rent") && `월세 ${format(limit("rent"))}만 원 이하`,
   ].filter(Boolean);
   $("cond").innerHTML = c.map(x => `<span>${x}</span>`).join("") + `<button class="link" data-go="start">조건 고치기</button>`;
-  const row = (k, mine) =>
-    `<tr><th scope="row">${getItem(k).label}${getItem(k).note ? `<small>${getItem(k).note}</small>` : ""}<small>${getItem(k).source}, ${getItem(k).date}</small>${isRent(k) && limit(k) ? "<small>세로선은 내 상한</small>" : ""}</th>${as.map(a => compareCell(a, k, mine)).join("")}</tr>`;
+  const about = k => {
+    const { label, note, source, date } = getItem(k);
+    const notes = [note, `${source}, ${date}`, isRent(k) && limit(k) && "세로선은 내 상한"]
+      .filter(Boolean)
+      .map(t => `<small>${t}</small>`)
+      .join("");
+    return isPhone() ? `<details><summary>${label}<span>설명</span></summary>${notes}</details>` : label + notes;
+  };
+  const row = (k, mine) => `<tr><th scope="row">${about(k)}</th>${as.map(a => compareCell(a, k, mine)).join("")}</tr>`;
   const rest = itemKeys().filter(k => !state.order.includes(k));
+  const shown = !isPhone() || state.showAll ? rest : state.order.length ? [] : rest.slice(0, 3);
   const group = t => `<tr class="group"><th colspan="${as.length + 1}">${t}</th></tr>`;
   $("cmp").style.setProperty("--n", as.length);
   const W = $("cmp").clientWidth,
     room = innerWidth <= 900 ? (W - 12 * (as.length - 1)) / as.length : (W - 210) / as.length - 16;
   $("cmp").innerHTML =
     `<thead><tr><td></td>${as.map(a => `<th scope="col"><span class="vh">${escapeHtml(a.name)}</span>${dongSign(a, 48, room)}</th>`).join("")}</tr></thead>
-    <tbody><tr class="pickline"><th scope="row">1순위 정하기</th>${as.map(a => `<td><button class="bare" data-pick="${a.id}" aria-pressed="${state.pick === a.id}" aria-label="${escapeHtml(a.name)} 1순위로 정하기">${state.pick === a.id ? house("내가 고른", "1순위", 72) : house("이 동네를", "1순위로", 72, "#fff", NAVY)}</button></td>`).join("")}</tr>${state.order.length ? group("내가 고른 순서") + state.order.map(k => row(k, true)).join("") : ""}${rest.length ? group(state.order.length ? "그 밖의 항목" : "모든 항목") + rest.map(k => row(k, false)).join("") : ""}</tbody>`;
+    <tbody><tr class="pickline"><th scope="row">1순위 정하기</th>${as.map(a => `<td><button class="bare" data-pick="${a.id}" aria-pressed="${state.pick === a.id}" aria-label="${escapeHtml(a.name)} 1순위로 정하기">${state.pick === a.id ? house("내가 고른", "1순위", 72) : house("이 동네를", "1순위로", 72, "#fff", NAVY)}</button></td>`).join("")}</tr>${state.order.length ? group("내가 고른 순서") + state.order.map(k => row(k, true)).join("") : ""}${shown.length ? group(state.order.length ? "그 밖의 항목" : "모든 항목") + shown.map(k => row(k, false)).join("") : ""}</tbody>`;
+  $("showAll").hidden = !isPhone() || !rest.length;
+  $("showAll").textContent = state.showAll ? "항목 줄이기" : `다른 항목 ${rest.length - shown.length}개 더 보기`;
+  $("showAll").setAttribute("aria-expanded", state.showAll);
   $("explain").innerHTML =
     explain()
       .map(t => `<p>${t}</p>`)
       .join("") + `<p class="sub">1순위는 직접 정하세요. 이 설명은 표에 있는 수치만 씁니다.</p>`;
 };
+
+$("showAll").addEventListener("click", () => {
+  state.showAll = !state.showAll;
+  draw();
+  if (!state.showAll) $("showAll").scrollIntoView({ block: "center" });
+});

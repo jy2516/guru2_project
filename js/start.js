@@ -89,6 +89,13 @@ const drawStart = move => {
     .map(k => chip(`data-visit="${k}"`, k, state.unknown.includes(k)))
     .join("");
   for (const k of ["text", "place", "deposit", "rent"]) if ($(k).value !== state[k]) $(k).value = state[k];
+  $("placeNote").textContent = !state.place.trim()
+    ? "학교나 직장에서 가까운 역을 고르면 동네별 직선거리를 비교합니다."
+    : findStation(state.place)
+      ? `${stationName(findStation(state.place))}까지의 직선거리를 비교에 넣었습니다.`
+      : similarStations(state.place).length
+        ? `이름이 같은 역이 있습니다. ${similarStations(state.place).map(stationName).join(", ")} 중에서 골라 주세요.`
+        : "목록에 있는 역 이름을 골라 주세요. 학교나 회사 이름으로는 찾지 못합니다.";
   $("order").innerHTML = state.order
     .map(
       (k, i) => `<li><b class="num">${i + 1}</b><span>${getItem(k).name}</span>
@@ -134,14 +141,21 @@ $("text").addEventListener("input", e => {
   save();
 });
 $("place").addEventListener("input", e => {
-  state.place = e.target.value;
-  save();
+  setPlace(e.target.value);
+  draw();
 });
 for (const k of ["deposit", "rent"])
   $(k).addEventListener("input", e => {
     state[k] = e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
     draw();
   });
+const setPlace = t => {
+  const had = findStation(state.place),
+    has = findStation(t);
+  state.place = t;
+  if (!has) state.order = state.order.filter(k => k !== "commute");
+  else if (!had) state.order = [...state.order, "commute"];
+};
 const setDeal = (t, keep = {}) => {
   state.deal = t;
   for (const k of ["deposit", "rent"]) state[k] = keep[k] || "";
@@ -158,16 +172,20 @@ $("ask").addEventListener("submit", e => {
     $("parsed").textContent = "조건을 찾지 못했습니다. 위 버튼에서 직접 골라 주세요.";
     return;
   }
-  for (const k of ["place", "deposit", "rent"]) if (p[k]) state[k] = p[k];
+  if (findStation(p.place)) setPlace(p.place);
+  for (const k of ["deposit", "rent"]) if (p[k]) state[k] = p[k];
   for (const k of ["order", "unknown"]) state[k] = [...new Set([...state[k], ...p[k]])];
   if (p.deal && p.deal !== state.deal) setDeal(p.deal, p);
   if (p.size) state.size = p.size;
   draw();
   $("parsed").textContent =
-    `찾은 조건을 위 버튼에 표시했습니다: ${[p.deal, p.size && SIZES[p.size], p.place, p.deposit && `${getItem("deposit").name} ${formatMoney(+p.deposit)} 원`, !isJeonse() && p.rent && `월세 ${format(+p.rent)}만 원`, ...p.order.map(k => getItem(k).chip), ...p.unknown].filter(Boolean).join(", ")}. 맞는지 확인해 주세요.`;
+    `찾은 조건을 위 버튼에 표시했습니다: ${[p.deal, p.size && SIZES[p.size], findStation(p.place) && stationName(findStation(p.place)), p.deposit && `${getItem("deposit").name} ${formatMoney(+p.deposit)} 원`, !isJeonse() && p.rent && `월세 ${format(+p.rent)}만 원`, ...p.order.map(k => getItem(k).chip), ...p.unknown].filter(Boolean).join(", ")}. 맞는지 확인해 주세요.${p.place && !findStation(p.place) ? ` ${josa(p.place, "은/는")} 거리를 계산할 수 없습니다. 가까운 역을 직접 골라 주세요.` : ""}`;
 });
 
-$("more").open = !!(state.text || state.place);
+$("stations").innerHTML = Object.keys(STATIONS)
+  .map(n => `<option value="${stationName(n)}">`)
+  .join("");
+$("more").open = !!state.text;
 $("sample").addEventListener("click", () => {
   state.text = EXAMPLE;
   draw();
