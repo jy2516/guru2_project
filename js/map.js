@@ -57,7 +57,7 @@ const drawMap = move => {
 };
 const drawLabels = () => {
   const small = map.clientWidth < 600,
-    th = small ? 24 : 26;
+    th = small ? 26 : 28;
   const k = box.w / map.clientWidth,
     on = new Set(state.areas),
     tags = [];
@@ -135,7 +135,12 @@ const drawLabels = () => {
       .join("");
 };
 
-const showMessage = t => ($("full").textContent = t);
+let messageTimer = 0;
+const showMessage = t => {
+  clearTimeout(messageTimer);
+  $("full").textContent = t;
+  messageTimer = setTimeout(() => ($("full").textContent = ""), 5000);
+};
 const toggleArea = id => {
   if (state.areas.includes(id)) {
     state.areas = state.areas.filter(x => x !== id);
@@ -177,6 +182,13 @@ $("find").addEventListener("keydown", e => {
   draw(true);
 });
 $("go").addEventListener("click", () => goTo("compare"));
+$("clear").addEventListener("click", () => {
+  Object.assign(state, { areas: [], slot: {}, pick: null });
+  draw();
+  showMessage("고른 동네를 모두 뺐습니다. 조건은 그대로 있습니다.");
+});
+const showMap = () => document.querySelector(".mapbox").scrollIntoView();
+$("toMap").addEventListener("click", showMap);
 $("zoomout").addEventListener("click", () => {
   showMessage("");
   state.gu = null;

@@ -117,12 +117,14 @@ const drawTray = () => {
     chosen()
       .map(
         a =>
-          `<li>${dongSign(a, isPhone() ? 30 : 48, isPhone() ? 104 : 170)}<button class="icon" data-area="${a.id}" aria-label="${escapeHtml(a.name)} 빼기">${icon("M6 6l12 12M18 6 6 18")}</button></li>`,
+          `<li><button class="bare picked" data-area="${a.id}" aria-label="${escapeHtml(a.name)} 빼기">${dongSign(a, isPhone() ? 30 : 48, isPhone() ? (innerWidth - 32) / 3 - 24 : 170)}${icon("M6 6l12 12M18 6 6 18")}</button></li>`,
       )
       .join("") +
     (n < 3
       ? `<li class="empty">${n ? (n === 1 ? "한 곳 더 고르세요" : "한 곳 더 고를 수 있습니다") : "지도에서 동네를 2~3곳 고르세요"}</li>`
       : "");
+  $("clear").hidden = !n;
+  $("toMap").hidden = n > 1;
   $("go").disabled = n < 2;
   $("go").innerHTML = sign("비교하기", "", 52, "right", n < 2 ? "#c3c7cd" : NAVY);
 };
@@ -165,6 +167,7 @@ $("ask").addEventListener("submit", e => {
     `찾은 조건을 위 버튼에 표시했습니다: ${[p.deal, p.size && SIZES[p.size], p.place, p.deposit && `${getItem("deposit").name} ${formatMoney(+p.deposit)} 원`, !isJeonse() && p.rent && `월세 ${format(+p.rent)}만 원`, ...p.order.map(k => getItem(k).chip), ...p.unknown].filter(Boolean).join(", ")}. 맞는지 확인해 주세요.`;
 });
 
+$("more").open = !!(state.text || state.place);
 $("sample").addEventListener("click", () => {
   state.text = EXAMPLE;
   draw();
