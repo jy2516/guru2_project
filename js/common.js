@@ -22,13 +22,14 @@ const emptyState = () => ({
   answers: [],
   checks: [],
   checkTab: "",
+  showAll: false,
 });
 
 let state = emptyState();
 try {
   state = { ...state, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
 } catch {}
-state.order = state.order.filter(k => ITEMS[k]?.better);
+state.order = state.order.filter(k => ITEMS[k]?.better && (k !== "commute" || findStation(state.place)));
 const save = () => {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));

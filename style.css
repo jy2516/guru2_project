@@ -26,7 +26,7 @@
   min-width: 0;
 }
 html {
-  scroll-padding-top: 120px;
+  scroll-padding-top: 82px;
 }
 body {
   margin: 0;
@@ -315,12 +315,65 @@ nav a[aria-disabled] {
   stroke-width: 1.5;
   cursor: pointer;
 }
+.dong.fit {
+  fill: #a9c1d8;
+}
+.dong.over {
+  fill: #e9ebee;
+}
+.dong.unsure {
+  fill: #fff;
+  stroke: #b9bec6;
+}
 .dong:hover {
   fill: #c4cad1;
 }
 .dong.on,
 .dong.on:hover {
-  fill: #7f97ae;
+  fill: #5b7f9f;
+}
+#shapes .line {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  pointer-events: none;
+}
+#legend {
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink2);
+  font-size: 14px;
+  background: #fff;
+}
+#legend b {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  color: var(--ink);
+  font-size: 15px;
+}
+#legend b span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#legend i {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  border: 1px solid #8b909b;
+}
+#legend .fit {
+  background: #a9c1d8;
+}
+#legend .over {
+  background: #e9ebee;
+}
+#legend small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 .tag {
   cursor: pointer;
@@ -540,6 +593,38 @@ nav a[aria-disabled] {
 #v-check aside h2:not(:first-child) {
   margin-top: 28px;
 }
+#place {
+  margin-top: 10px;
+}
+#placeNote {
+  margin-top: 6px;
+}
+#showAll {
+  width: 100%;
+  margin-top: 16px;
+}
+.cmp summary {
+  min-height: 44px;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink);
+  text-decoration: none;
+  list-style: none;
+}
+.cmp summary::-webkit-details-marker {
+  display: none;
+}
+.cmp summary span {
+  flex: none;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--navy);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.cmp details {
+  margin: 0;
+}
 .picked {
   display: flex;
   align-items: center;
@@ -573,9 +658,6 @@ nav a[aria-disabled] {
 }
 #checkMove {
   margin: 0 0 16px;
-}
-#v-check {
-  scroll-margin-top: 64px;
 }
 #progress {
   display: block;
@@ -1166,8 +1248,11 @@ footer p {
   .mapside {
     display: contents;
   }
-  .mapbox {
-    scroll-margin-top: 82px;
+  #legend {
+    border-top: 1px solid var(--line);
+  }
+  .cmp tbody th {
+    padding: 2px 0;
   }
   #toMap {
     display: block;
@@ -1185,9 +1270,6 @@ footer p {
   #tray:has(.empty:only-child) + .trayact #go {
     display: none;
   }
-  #v-check {
-    scroll-margin-top: 82px;
-  }
   .cmp thead {
     top: 82px;
   }
@@ -1198,7 +1280,7 @@ footer p {
     flex: 1;
   }
   .mapbox {
-    height: clamp(420px, calc(100svh - 195px), 560px);
+    height: clamp(440px, calc(100svh - 285px), 560px);
   }
   .maptop {
     left: 12px;
@@ -1220,7 +1302,8 @@ footer p {
   #full {
     left: 12px;
     right: 12px;
-    bottom: 12px;
+    top: 68px;
+    bottom: auto;
   }
   .traybar {
     position: sticky;

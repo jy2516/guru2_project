@@ -8,7 +8,7 @@
 |---|---|
 | `index.html`, `style.css` | 화면 틀과 모양 |
 | `data/dongs.js` | 동네별 수치 |
-| `data/map.js` | 구와 동의 경계 |
+| `data/map.js`, `data/stations.js` | 구와 동의 경계, 역 위치 |
 | `data/quiz.js`, `data/checklist.js`, `data/links.js` | 타입 테스트 문항, 체크리스트, 외부 링크 |
 | `js/items.js` | 비교 항목의 이름, 단위, 출처, 기준 시점 |
 | `js/start.js`, `js/map.js` | 조건 고르기, 지도 |

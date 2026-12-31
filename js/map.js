@@ -32,9 +32,14 @@ const drawMap = move => {
   map.classList.toggle("near-pale", !!state.gu);
   $("shapes").innerHTML =
     GU.map(g => `<path d="${g.d}" class="gu${g.id === state.gu ? " cur" : ""}" data-gu="${g.id}"/>`).join("") +
-    DONG.filter(d => d.gu === state.gu || on.has(d.id))
-      .map(d => `<path d="${d.d}" class="dong${on.has(d.id) ? " on" : ""}" data-area="${d.id}"/>`)
-      .join("");
+    DONG.filter(d => (state.gu ? d.gu === state.gu : budgetFit(getArea(d.id))) || on.has(d.id))
+      .map(
+        d =>
+          `<path d="${d.d}" class="dong ${on.has(d.id) ? "on" : budgetFit(getArea(d.id))}" ${state.gu ? `data-area="${d.id}"` : `data-gu="${d.gu}"`}/>`,
+      )
+      .join("") +
+    (state.gu ? "" : GU.map(g => `<path d="${g.d}" class="line"/>`).join(""));
+  drawLegend();
   $("where").textContent = state.gu ? findGu(state.gu).name : "서울 전체";
   $("zoomout").hidden = !state.gu;
   cancelAnimationFrame(anim);
@@ -55,9 +60,19 @@ const drawMap = move => {
     drawLabels();
   }
 };
+const drawLegend = () => {
+  const fits = DONG.filter(d => !state.gu || d.gu === state.gu).map(d => budgetFit(getArea(d.id)));
+  const count = (fit, name) => {
+    const n = fits.filter(f => f === fit).length;
+    return n ? `<span><i class="${fit}"></i>${name} ${n}곳</span>` : "";
+  };
+  $("legend").innerHTML = fits[0]
+    ? `<b>${count("fit", "예산 안")}${count("over", "예산 넘음")}${count("unsure", "거래 적음")}</b><small>중간값 기준입니다. 법정동이나 구 단위 자료라 이웃한 동은 결과가 같을 수 있고, 예산 넘는 동네에도 더 싼 방이 있을 수 있습니다.</small>`
+    : "보증금이나 월세 상한을 고르면 예산에 맞는 동네를 지도에 색으로 표시합니다.";
+};
 const drawLabels = () => {
   const small = map.clientWidth < 600,
-    th = small ? 26 : 28;
+    th = !small ? 28 : map.clientHeight < 460 ? 24 : 26;
   const k = box.w / map.clientWidth,
     on = new Set(state.areas),
     tags = [];
@@ -78,13 +93,28 @@ const drawLabels = () => {
       if (d.gu === state.gu)
         add(
           d.at,
-          signShape(d.name, "", on.has(d.id) ? (small ? 28 : 34) : th),
+          on.has(d.id) || !["over", "unsure"].includes(budgetFit(getArea(d.id)))
+            ? signShape(d.name, "", on.has(d.id) ? (small ? 28 : 34) : th)
+            : signShape(d.name, "", th, "both", "#fff", "#575757"),
           `data-area="${d.id}"`,
           on.has(d.id) ? "on" : "",
           d.name,
           on.has(d.id),
         );
-  } else for (const g of GU) add(g.at, signShape(g.name, "", th), `data-gu="${g.id}"`, "", g.name);
+  } else
+    for (const g of GU) {
+      const fits = DONG.filter(d => d.gu === g.id).map(d => budgetFit(getArea(d.id)));
+      const n = fits.filter(f => f === "fit").length;
+      add(
+        g.at,
+        !fits[0] || n
+          ? signShape(fits[0] && !small ? `${g.name} ${n}` : g.name, "", th)
+          : signShape(g.name, "", th, "both", "#fff", "#575757"),
+        `data-gu="${g.id}"`,
+        "",
+        fits[0] ? `${g.name}, 예산 안 ${n}곳` : g.name,
+      );
+    }
   for (let n = 0; n < 200; n++) {
     let hit = false;
     for (let i = 0; i < tags.length; i++)
@@ -187,7 +217,7 @@ $("clear").addEventListener("click", () => {
   draw();
   showMessage("고른 동네를 모두 뺐습니다. 조건은 그대로 있습니다.");
 });
-const showMap = () => document.querySelector(".mapbox").scrollIntoView();
+const showMap = () => $("legend").scrollIntoView();
 $("toMap").addEventListener("click", showMap);
 $("zoomout").addEventListener("click", () => {
   showMessage("");
